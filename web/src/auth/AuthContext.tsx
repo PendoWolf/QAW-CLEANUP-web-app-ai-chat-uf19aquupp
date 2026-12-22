@@ -21,14 +21,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const signedIn = await authApi.signIn(email, password);
     saveSession(signedIn);
     setSession(signedIn);
+    // Pendo track event: the API accepted the credentials and the session was saved.
+    window.pendo?.track("Signed in", {
+      user_role: signedIn.user.role,
+      account_plan: signedIn.account.plan,
+    });
   }, []);
 
   const signOut = useCallback(async () => {
+    const signingOut = readSession();
     try {
       await authApi.signOut();
     } finally {
       clearSession();
       setSession(null);
+      // Pendo track event: the session was cleared after the logout call.
+      window.pendo?.track("Signed out", {
+        user_role: signingOut?.user.role ?? "unknown",
+        account_plan: signingOut?.account.plan ?? "unknown",
+      });
     }
   }, []);
 
