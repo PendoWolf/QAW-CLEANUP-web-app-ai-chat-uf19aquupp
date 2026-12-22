@@ -35,6 +35,14 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
     try {
       const reply = await sendAssistantMessage(conversationId, conversation);
       setMessages((current) => [...current, reply.message]);
+      // Pendo track event: the assistant answered and the reply was added to the chat.
+      window.pendo?.track("Assistant reply received", {
+        conversation_id: reply.conversationId,
+        message_count: conversation.length + 1,
+        prompt_number: conversation.filter((m) => m.role === "user").length,
+        suggested_prompt: SUGGESTED_PROMPTS.includes(prompt),
+        reply_length: reply.message.content.length,
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {

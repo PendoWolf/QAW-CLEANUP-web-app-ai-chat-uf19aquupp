@@ -11,7 +11,15 @@ export function NewTripPage() {
   const createTrip = async (trip: NewTrip) => {
     try {
       setError(null);
-      await tripsApi.create(trip);
+      const created = await tripsApi.create(trip);
+      // Pendo track event: the API created the trip.
+      window.pendo?.track("Trip created", {
+        trip_id: created.id,
+        destination: created.destination,
+        travelers: created.travelers,
+        start_date: created.startDate,
+        end_date: created.endDate,
+      });
       navigate("/trips");
     } catch (e) {
       setError((e as Error).message);
